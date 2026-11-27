@@ -18,8 +18,8 @@ Projektet byggs upp steg för steg vecka för vecka genom praktiska moduler – 
 | **06** | **Bicep (IaC)** | Klar – Deklarativ infrastruktur med Bicep-moduler, Azure SQL Database, parameterfiler (.bicepparam) samt automatiserad pipeline med What-If och OIDC ([docs/06-bicep-iac.md](docs/06-bicep-iac.md)) |
 | **07** | **Containrar** | Klar – Dockerfile, multi-arch byggen (`linux/amd64`), Azure Container Registry (ACR), RBAC (`AcrPush`) och Azure Budgets ([docs/07-containrar.md](docs/07-containrar.md)) |
 | **08** | **Observerbarhet** | Klar – Log Analytics Workspace, KQL-frågor, diagnostikinställningar, Action Groups och automatiserade larm (`alerts.bicep`) ([docs/08-observerbarhet.md](docs/08-observerbarhet.md)) |
-| **09** | **Container Apps** | Pågående / Klar – Azure Container Apps (ACA), Least Privilege med Managed Identity (`AcrPull`), Bicep-mallar (`container-app.bicep`), serverlös skalning (`0-3`), och CI/CD-pipeline ([docs/09-container-apps.md](docs/09-container-apps.md)) |
-| **10** | **Säkerhet** | Kommande |
+| **09** | **Container Apps** | Klar – Azure Container Apps (ACA), Least Privilege med Managed Identity (`AcrPull`), Bicep-mallar (`container-app.bicep`), serverlös skalning (`0-3`), och CI/CD-pipeline ([docs/09-container-apps.md](docs/09-container-apps.md)) |
+| **10** | **Säkerhet** | Klar – Hemlighetsgranskning med Gitleaks & git log, säker hantering av läckor (rotering), minsta behörighet (Least Privilege) i Azure RBAC, OIDC och leveranskedjesäkerhet ([docs/10-sakerhet.md](docs/10-sakerhet.md)) |
 | **11** | **Incidenthantering** | Kommande |
 | **12** | **Förbättring och redovisning** | Kommande |
 
@@ -159,6 +159,25 @@ az containerapp ingress traffic set \
   --name "ca-waypoint-raffi" \
   --resource-group "RaffiMedzadaghlian" \
   --revision-weight "<STABIL_REVISION>=100" "<FELAKTIG_REVISION>=0"
+```
+
+### 4. Säkerhetsgranskning & Hemlighetsskanning (Modul 10)
+```bash
+# Se sparade hemligheter i GitHub (skall endast vara OIDC-identifierare, inga lösenord)
+gh secret list
+
+# Skanna hela repots Git-historik efter hemligheter med Gitleaks via Docker
+docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --no-banner --verbose --redact
+
+# Manuell sökning i all Git-historik efter lösenord eller inbäddade credentials
+git log --all -p --format='commit %h %s' | grep -E -i '^commit|password=|://[^:/@ ]+:[^@ ]+@'
+
+# Verifiera Minsta behörighet (Least Privilege) för pipelinen i Azure (scope skall sluta på resursgruppen)
+az role assignment list \
+  --assignee "$(az identity show --name id-waypoint-pipeline-raffi --resource-group RaffiMedzadaghlian --query principalId -o tsv)" \
+  --all \
+  --query "[].{role:roleDefinitionName, scope:scope}" \
+  --output table
 ```
 
 ---
