@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
   workflow_dispatch:
 
 permissions:
@@ -23,6 +26,23 @@ jobs:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Verify ACR and Wait for DNS
+        run: |
+          if ! az acr show --name crwaypointraffi --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" >/dev/null 2>&1; then
+            echo "::error::Container Registry 'crwaypointraffi' saknas i ${{ vars.AZURE_RESOURCE_GROUP }}. Återskapa ACR och tilldela AcrPush/AcrPull innan deploy."
+            exit 1
+          fi
+          for i in {1..12}; do
+            if getent hosts crwaypointraffi.azurecr.io >/dev/null 2>&1; then
+              echo "✅ DNS för crwaypointraffi.azurecr.io svarar."
+              exit 0
+            fi
+            echo "Väntar på DNS-propagering för crwaypointraffi.azurecr.io... ($i/12)"
+            sleep 5
+          done
+          echo "::error::Timeout i väntan på DNS för crwaypointraffi.azurecr.io."
+          exit 1
 
       - name: Build and Push Container Image
         run: |
