@@ -216,7 +216,19 @@ En viktig princip inom DevOps och molndrift är att **inte låta resurser stå o
 ./scripts/teardown-app-service.sh --all
 ```
 
-*(Identiteten `id-waypoint-pipeline-raffi` och din budgetbevakning lämnas alltid kvar med 0 kr i kostnad så att GitHub Actions kan bygga upp miljön igen automatiskt nästa gång du pushar).*
+*(Identiteterna och Container Apps i viloläge kostar 0 kr).*
+
+### Kvarvarande resurser efter nedstängning (0 kr i viloläge):
+
+| Resurs i Azure | Typ | Vad den gör & varför den kostar 0 kr |
+|---|---|---|
+| `ca-waypoint-raffi` | Container App | Själva container-applikationen (Modul 09). Konfigurerad med `minReplicas: 0` så den skalar ner till noll och kostar **0 kr** utan trafik. |
+| `cae-waypoint-raffi` | Container Apps Environment | Den serverlösa plattformsmiljön runt Container Appen. Ingen fast timkostnad (**0 kr** i viloläge). |
+| `id-waypoint-pipeline-raffi` | Managed Identity | Identiteten som GitHub Actions använder via OIDC (`Contributor` på resursgruppen). Möjliggör automatisk driftsättning utan lösenord (**0 kr**). |
+| `id-waypoint-raffi` | Managed Identity | Appens egen identitet för *Least Privilege* (`AcrPull` på registret när ACR är skapat). (**0 kr**). |
+| `id-rg-lock` | Managed Identity | Skolans/plattformens skyddsankare (`purpose: rg-delete-lock-anchor`) som hindrar att resursgruppen råkas raderas (**0 kr – ska aldrig tas bort**). |
+
+*(Alla resurser som tickar löpande tim-/dygnskostnad – App Service Plan B1, Container Registry `crwaypointraffi`, SQL Server och Log Analytics – tas bort helt av `./scripts/teardown-app-service.sh --all`).*
 
 ---
 
