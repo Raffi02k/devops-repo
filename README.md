@@ -20,7 +20,7 @@ Projektet byggs upp steg för steg vecka för vecka genom praktiska moduler – 
 | **08** | **Observerbarhet** | Klar – Log Analytics Workspace, KQL-frågor, diagnostikinställningar, Action Groups och automatiserade larm (`alerts.bicep`) ([docs/08-observerbarhet.md](docs/08-observerbarhet.md)) |
 | **09** | **Container Apps** | Klar – Azure Container Apps (ACA), Least Privilege med Managed Identity (`AcrPull`), Bicep-mallar (`container-app.bicep`), serverlös skalning (`0-3`), och CI/CD-pipeline ([docs/09-container-apps.md](docs/09-container-apps.md)) |
 | **10** | **Säkerhet** | Klar – Hemlighetsgranskning med Gitleaks & git log, säker hantering av läckor (rotering), minsta behörighet (Least Privilege) i Azure RBAC, OIDC och leveranskedjesäkerhet ([docs/10-sakerhet.md](docs/10-sakerhet.md)) |
-| **11** | **Incidenthantering** | Kommande |
+| **11** | **Incidenthantering** | Klar – Skuldfri post-mortem (VG-nivå) med tidslinje, orsak, uteslutna hypoteser, AI-utvärdering och mätbar pipeline-förbättring ([docs/incident-report.md](docs/incident-report.md), [docs/11-incidenthantering.md](docs/11-incidenthantering.md)) |
 | **12** | **Förbättring och redovisning** | Kommande |
 
 ---
@@ -40,6 +40,8 @@ devops-repo/
 │   └── pull_request_template.md            # Mall för Pull Requests med kvalitetsfrågor
 ├── Dockerfile                              # Optimerad containerdefinition (Node.js 24-slim, icke-root)
 ├── docs/                                   # Kursdokumentation och modulrapporter
+│   ├── 11-incidenthantering.md             # Modul 11 teori, felsökningskommandon och sammanfattning
+│   └── incident-report.md                  # Skuldfri post-mortem / incidentrapport (Modul 11)
 ├── infra/                                  # Infrastruktur som kod (IaC) i Bicep
 │   ├── budget.bicep                        # Azure Budgets kostnadsbevakning och tidiga larm
 │   ├── container-apps.bicepparam           # Parameterfil för Container Apps
@@ -57,10 +59,6 @@ devops-repo/
 │       ├── log-analytics.bicep             # Central Log Analytics Workspace
 │       ├── pull-identity.bicep             # Användartilldelad identitet för AcrPull
 │       └── sql-database.bicep              # Azure SQL Database och Server (brandvägg & AAD-auth)
-│       ├── container-registry.bicep        # Azure Container Registry (ACR Basic)
-│       ├── contributor-role.bicep          # Modulär RBAC-rolltilldelning för Contributor
-│       ├── log-analytics.bicep             # Log Analytics Workspace för central logglagring
-│       └── sql-database.bicep              # Azure SQL Server, databas och brandvägg
 ├── scripts/
 │   ├── build.sh                            # Bygg- och strukturkontroll (körs lokalt & i CI)
 │   ├── check-commit-messages.sh            # Validerar Conventional Commits
@@ -180,6 +178,19 @@ az role assignment list \
   --output table
 ```
 
+### 5. Incidenthantering & Felsökning i GitHub Actions (Modul 11)
+```bash
+# Lista de 10 senaste misslyckade pipeline-körningarna
+gh run list --status failure --limit 10
+
+# Visa felloggen från en specifik körning
+gh run view 45983742513 --log-failed
+gh run view 46019608934 --log-failed
+
+# Lista de 10 senaste körningarna totalt (t.ex. för att verifiera paths-ignore efter docs-push)
+gh run list --limit 10
+```
+
 ---
 
 ## 🚀 Starta upp allt igen (Startup)
@@ -230,4 +241,10 @@ docker logs waypoint
 # 4. Stoppa containern
 docker stop waypoint
 ```
+
+---
+
+## 📄 Rapporter & Bedömda Dokument
+
+- [Incident report](docs/incident-report.md)
 
