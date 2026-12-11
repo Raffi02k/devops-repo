@@ -10,10 +10,10 @@ Projektet byggs upp steg för steg vecka för vecka genom praktiska moduler – 
 
 | Modul | Område | Status / Innehåll |
 |:---:|---|---|
-| **01** | **DevOps som arbetssätt** | Klar – Värdeflödeskarta (VSM), flaskhalsanalys och DORA-mått ([docs/01-delivery-analysis.md](file:///Users/raffimedz/Desktop/devops/devops-repo/docs/01-delivery-analysis.md)) |
-| **02** | **Versionshantering** | Klar – Trunk-based development, PR-mall, CODEOWNERS, SemVer och releasetagg `v0.1.0` ([docs/02-branching-strategy.md](file:///Users/raffimedz/Desktop/devops/devops-repo/docs/02-branching-strategy.md)) |
-| **03** | **Kontinuerlig integration (CI)** | Klar – GitHub Actions pipeline, lokala bygg-/testskript, commit-validering och kvalitetsgrindar ([docs/03-ci-pipeline.md](file:///Users/raffimedz/Desktop/devops/devops-repo/docs/03-ci-pipeline.md)) |
-| **04** | **Azure App Service** | Klar – Driftsättning via Azure CLI, resursgrupper, App Service Plan, hälskontroll och kostnadskontroll ([docs/04-Azure.md](file:///Users/raffimedz/Desktop/devops/devops-repo/docs/04-Azure.md)) |
+| **01** | **DevOps som arbetssätt** | Klar – Värdeflödeskarta (VSM), flaskhalsanalys och DORA-mått ([docs/01-delivery-analysis.md](docs/01-delivery-analysis.md)) |
+| **02** | **Versionshantering** | Klar – Trunk-based development, PR-mall, CODEOWNERS, SemVer och releasetagg `v0.1.0` ([docs/02-branching-strategy.md](docs/02-branching-strategy.md)) |
+| **03** | **Kontinuerlig integration (CI)** | Klar – GitHub Actions pipeline, lokala bygg-/testskript, commit-validering och kvalitetsgrindar ([docs/03-ci-pipeline.md](docs/03-ci-pipeline.md)) |
+| **04** | **Azure App Service** | Klar – Driftsättning via Azure CLI, resursgrupper, App Service Plan, hälskontroll och kostnadskontroll ([docs/04-Azure.md](docs/04-Azure.md)) |
 | **05** | **CI/CD till Azure** | Klar – Automatiserad CD-pipeline med GitHub Actions, OIDC-autentisering, zip-deploy och smoke test ([docs/05-cicd-azure.md](docs/05-cicd-azure.md)) |
 | **06** | **Bicep (IaC)** | Klar – Deklarativ infrastruktur med Bicep-moduler, Azure SQL Database, parameterfiler (.bicepparam) samt automatiserad pipeline med What-If och OIDC ([docs/06-bicep-iac.md](docs/06-bicep-iac.md)) |
 | **07** | **Containrar** | Klar – Dockerfile, multi-arch byggen (`linux/amd64`), Azure Container Registry (ACR), RBAC (`AcrPush`) och Azure Budgets ([docs/07-containrar.md](docs/07-containrar.md)) |
@@ -21,7 +21,7 @@ Projektet byggs upp steg för steg vecka för vecka genom praktiska moduler – 
 | **09** | **Container Apps** | Klar – Azure Container Apps (ACA), Least Privilege med Managed Identity (`AcrPull`), Bicep-mallar (`container-app.bicep`), serverlös skalning (`0-3`), och CI/CD-pipeline ([docs/09-container-apps.md](docs/09-container-apps.md)) |
 | **10** | **Säkerhet** | Klar – Hemlighetsgranskning med Gitleaks & git log, säker hantering av läckor (rotering), minsta behörighet (Least Privilege) i Azure RBAC, OIDC och leveranskedjesäkerhet ([docs/10-sakerhet.md](docs/10-sakerhet.md)) |
 | **11** | **Incidenthantering** | Klar – Skuldfri post-mortem (VG-nivå) med tidslinje, orsak, uteslutna hypoteser, AI-utvärdering och mätbar pipeline-förbättring ([docs/incident-report.md](docs/incident-report.md), [docs/11-incidenthantering.md](docs/11-incidenthantering.md)) |
-| **12** | **Förbättring och redovisning** | Kommande |
+| **12** | **Förbättring och redovisning** | Klar – Drifthandbok på VG-nivå (deploy, rollback, loggar, bevis och arkitekturval) samt slutkontroll inför inlämning ([docs/runbook.md](docs/runbook.md), [docs/12-forbattring-och-redovisning.md](docs/12-forbattring-och-redovisning.md)) |
 
 ---
 
@@ -41,7 +41,9 @@ devops-repo/
 ├── Dockerfile                              # Optimerad containerdefinition (Node.js 24-slim, icke-root)
 ├── docs/                                   # Kursdokumentation och modulrapporter
 │   ├── 11-incidenthantering.md             # Modul 11 teori, felsökningskommandon och sammanfattning
-│   └── incident-report.md                  # Skuldfri post-mortem / incidentrapport (Modul 11)
+│   ├── 12-forbattring-och-redovisning.md   # Modul 12 sammanfattning, failed change vs CI-grind och inlämning
+│   ├── incident-report.md                  # Skuldfri post-mortem / incidentrapport (Modul 11)
+│   └── runbook.md                          # Drifthandbok för systemet (Modul 12)
 ├── infra/                                  # Infrastruktur som kod (IaC) i Bicep
 │   ├── budget.bicep                        # Azure Budgets kostnadsbevakning och tidiga larm
 │   ├── container-apps.bicepparam           # Parameterfil för Container Apps
@@ -258,5 +260,6 @@ docker stop waypoint
 
 ## 📄 Rapporter & Bedömda Dokument
 
+- [Runbook](docs/runbook.md)
 - [Incident report](docs/incident-report.md)
 
